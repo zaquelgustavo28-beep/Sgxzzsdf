@@ -1,0 +1,1327 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CodeHelper Pro Max · Sua faculdade de programação</title>
+    <!-- Pré-conexão para fontes -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <!-- Fontes e ícones -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,400;14..32,500;14..32,600;14..32,700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <!-- Syntax highlighting com Prism (várias linguagens) -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/themes/prism-tomorrow.min.css">
+    <!-- Fuse.js para busca avançada -->
+    <script src="https://cdn.jsdelivr.net/npm/fuse.js@7.0.0/dist/fuse.min.js"></script>
+    <style>
+        /* Reset e variáveis - Tema escuro premium */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        :root {
+            --bg-primary: #0a0c10;
+            --bg-secondary: #14181f;
+            --bg-card: #1e2329;
+            --bg-hover: #2a2f37;
+            --border: #2e343d;
+            --text-primary: #f0f3f8;
+            --text-secondary: #a0a8b5;
+            --accent: #3b82f6;
+            --accent-hover: #2563eb;
+            --success: #10b981;
+            --warning: #f59e0b;
+            --danger: #ef4444;
+            --info: #8b5cf6;
+            --radius-sm: 6px;
+            --radius-md: 8px;
+            --radius-lg: 12px;
+            --shadow: 0 4px 6px -1px rgba(0,0,0,0.3), 0 2px 4px -1px rgba(0,0,0,0.2);
+            --transition: all 0.2s ease;
+        }
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: var(--bg-primary);
+            color: var(--text-primary);
+            line-height: 1.6;
+            min-height: 100vh;
+            padding: 1.5rem;
+        }
+        .app {
+            max-width: 1400px;
+            margin: 0 auto;
+            display: flex;
+            flex-direction: column;
+            gap: 1.5rem;
+        }
+        /* Cabeçalho premium */
+        .header {
+            background: var(--bg-secondary);
+            border-radius: var(--radius-lg);
+            padding: 1rem 1.5rem;
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 1rem;
+            border: 1px solid var(--border);
+            backdrop-filter: blur(10px);
+            box-shadow: var(--shadow);
+            position: sticky;
+            top: 0;
+            z-index: 50;
+        }
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            font-size: 1.5rem;
+            font-weight: 700;
+        }
+        .logo i {
+            color: var(--accent);
+            font-size: 2rem;
+        }
+        .user-level {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            background: var(--bg-card);
+            padding: 0.5rem 1rem;
+            border-radius: 40px;
+            border: 1px solid var(--border);
+        }
+        .level-badge {
+            background: linear-gradient(135deg, var(--accent), var(--info));
+            padding: 0.2rem 0.8rem;
+            border-radius: 40px;
+            font-weight: 600;
+            font-size: 0.85rem;
+        }
+        .xp-bar {
+            width: 120px;
+            height: 6px;
+            background: var(--bg-primary);
+            border-radius: 6px;
+            overflow: hidden;
+        }
+        .xp-fill {
+            height: 100%;
+            background: linear-gradient(90deg, var(--accent), var(--info));
+            border-radius: 6px;
+            transition: width 0.3s;
+        }
+        /* Busca */
+        .search-container {
+            position: relative;
+            flex: 1;
+            max-width: 400px;
+        }
+        .search-container i {
+            position: absolute;
+            left: 1rem;
+            top: 50%;
+            transform: translateY(-50%);
+            color: var(--text-secondary);
+        }
+        .search-input {
+            width: 100%;
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 40px;
+            padding: 0.75rem 1rem 0.75rem 2.8rem;
+            color: var(--text-primary);
+            font-size: 0.95rem;
+            transition: var(--transition);
+        }
+        .search-input:focus {
+            outline: none;
+            border-color: var(--accent);
+            box-shadow: 0 0 0 3px rgba(59,130,246,0.3);
+        }
+        /* Navegação */
+        .nav-tabs {
+            display: flex;
+            gap: 0.5rem;
+            margin-bottom: 1.5rem;
+            border-bottom: 1px solid var(--border);
+            padding-bottom: 0.5rem;
+        }
+        .nav-tab {
+            background: transparent;
+            border: none;
+            color: var(--text-secondary);
+            padding: 0.5rem 1rem;
+            border-radius: var(--radius-md);
+            cursor: pointer;
+            font-weight: 500;
+            transition: var(--transition);
+        }
+        .nav-tab:hover {
+            color: var(--text-primary);
+            background: var(--bg-hover);
+        }
+        .nav-tab.active {
+            background: var(--accent);
+            color: white;
+        }
+        /* Grid de cards */
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 1.5rem;
+        }
+        .card {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-lg);
+            padding: 1.5rem;
+            transition: var(--transition);
+            cursor: pointer;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.2);
+        }
+        .card:hover {
+            transform: translateY(-4px);
+            border-color: var(--accent);
+            box-shadow: 0 10px 20px -5px rgba(0,0,0,0.5);
+        }
+        .card-header {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            margin-bottom: 1rem;
+        }
+        .card-header i {
+            font-size: 2.5rem;
+        }
+        .card h3 {
+            font-size: 1.3rem;
+            font-weight: 600;
+        }
+        .card p {
+            color: var(--text-secondary);
+            margin-bottom: 1rem;
+            line-height: 1.5;
+        }
+        .card-footer {
+            display: flex;
+            justify-content: space-between;
+            font-size: 0.9rem;
+            color: var(--text-secondary);
+        }
+        .difficulty {
+            display: inline-block;
+            padding: 0.2rem 0.8rem;
+            border-radius: 40px;
+            font-size: 0.75rem;
+            font-weight: 600;
+            text-transform: uppercase;
+        }
+        .difficulty.beginner { background: #10b98120; color: #10b981; }
+        .difficulty.intermediate { background: #f59e0b20; color: #f59e0b; }
+        .difficulty.advanced { background: #ef444420; color: #ef4444; }
+        /* Página de linguagem/lição */
+        .back-button {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            background: transparent;
+            border: none;
+            color: var(--accent);
+            font-size: 1rem;
+            cursor: pointer;
+            padding: 0.5rem 1rem;
+            border-radius: var(--radius-md);
+            transition: var(--transition);
+            margin-bottom: 1rem;
+        }
+        .back-button:hover {
+            background: var(--bg-hover);
+        }
+        .lang-header {
+            display: flex;
+            align-items: center;
+            gap: 1.5rem;
+            margin-bottom: 2rem;
+            background: var(--bg-secondary);
+            padding: 2rem;
+            border-radius: var(--radius-lg);
+            border: 1px solid var(--border);
+        }
+        .lang-header i {
+            font-size: 4rem;
+        }
+        .lang-header h2 {
+            font-size: 2.5rem;
+            font-weight: 700;
+        }
+        .lessons-list, .exercises-list {
+            display: flex;
+            flex-direction: column;
+            gap: 0.75rem;
+            margin-top: 1rem;
+        }
+        .lesson-item, .exercise-item {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-md);
+            padding: 1rem 1.5rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            cursor: pointer;
+            transition: var(--transition);
+        }
+        .lesson-item:hover, .exercise-item:hover {
+            background: var(--bg-hover);
+            border-color: var(--accent);
+        }
+        .lesson-title, .exercise-title {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+        }
+        .lesson-title i, .exercise-title i {
+            color: var(--accent);
+        }
+        .lesson-status, .exercise-status {
+            color: var(--success);
+            font-weight: 600;
+        }
+        /* Página de lição com conteúdo e exercícios */
+        .lesson-container {
+            background: var(--bg-secondary);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-lg);
+            padding: 2rem;
+        }
+        .lesson-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 2rem;
+        }
+        .lesson-header h3 {
+            font-size: 1.8rem;
+            font-weight: 600;
+        }
+        .complete-btn {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            color: var(--text-primary);
+            padding: 0.5rem 1.5rem;
+            border-radius: 40px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: var(--transition);
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+        .complete-btn.completed {
+            background: var(--success);
+            border-color: var(--success);
+            color: white;
+        }
+        .lesson-content {
+            background: var(--bg-card);
+            border-radius: var(--radius-lg);
+            padding: 2rem;
+            margin-bottom: 2rem;
+            border: 1px solid var(--border);
+            line-height: 1.8;
+        }
+        .lesson-content h2 {
+            font-size: 1.8rem;
+            margin: 1.5rem 0 1rem;
+            color: white;
+        }
+        .lesson-content h3 {
+            font-size: 1.4rem;
+            margin: 1.2rem 0 0.8rem;
+            color: #e0e7ff;
+        }
+        .lesson-content p {
+            margin-bottom: 1rem;
+            color: var(--text-secondary);
+        }
+        .lesson-content pre {
+            background: var(--bg-primary) !important;
+            border-radius: var(--radius-md);
+            padding: 1rem;
+            overflow-x: auto;
+            margin: 1.5rem 0;
+        }
+        /* Blocos de exercício */
+        .exercise-block {
+            background: var(--bg-primary);
+            border-left: 4px solid var(--info);
+            padding: 1.5rem;
+            border-radius: var(--radius-md);
+            margin: 2rem 0;
+        }
+        .exercise-question {
+            font-weight: 600;
+            margin-bottom: 1rem;
+        }
+        .exercise-options {
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+        }
+        .exercise-option {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            background: var(--bg-card);
+            padding: 0.75rem 1rem;
+            border-radius: var(--radius-md);
+            cursor: pointer;
+            transition: var(--transition);
+            border: 1px solid var(--border);
+        }
+        .exercise-option:hover {
+            background: var(--bg-hover);
+            border-color: var(--accent);
+        }
+        .exercise-option input[type="radio"], .exercise-option input[type="checkbox"] {
+            accent-color: var(--accent);
+        }
+        .exercise-feedback {
+            margin-top: 1rem;
+            padding: 0.75rem;
+            border-radius: var(--radius-md);
+            font-weight: 500;
+        }
+        .exercise-feedback.correct {
+            background: rgba(16,185,129,0.2);
+            color: var(--success);
+        }
+        .exercise-feedback.incorrect {
+            background: rgba(239,68,68,0.2);
+            color: var(--danger);
+        }
+        .exercise-feedback.hint {
+            background: rgba(139,92,246,0.2);
+            color: var(--info);
+        }
+        /* Campo de código para desafios */
+        .code-editor {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-md);
+            padding: 1rem;
+            font-family: 'Courier New', monospace;
+            font-size: 0.9rem;
+            color: var(--text-primary);
+            width: 100%;
+            min-height: 150px;
+            margin: 1rem 0;
+            resize: vertical;
+        }
+        .run-code-btn {
+            background: var(--accent);
+            color: white;
+            border: none;
+            padding: 0.5rem 1.5rem;
+            border-radius: 40px;
+            cursor: pointer;
+            font-weight: 500;
+            margin-bottom: 1rem;
+        }
+        .run-code-btn:hover {
+            background: var(--accent-hover);
+        }
+        /* Navegação entre lições */
+        .navigation {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 2rem;
+        }
+        .nav-btn {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            color: var(--text-primary);
+            padding: 0.75rem 1.5rem;
+            border-radius: 40px;
+            cursor: pointer;
+            transition: var(--transition);
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+        .nav-btn:hover:not(:disabled) {
+            background: var(--accent);
+            border-color: var(--accent);
+        }
+        .nav-btn:disabled {
+            opacity: 0.3;
+            cursor: not-allowed;
+        }
+        /* Estatísticas e progresso */
+        .stats-container {
+            background: var(--bg-secondary);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-lg);
+            padding: 2rem;
+            margin-top: 2rem;
+        }
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1.5rem;
+            margin-top: 1.5rem;
+        }
+        .stat-card {
+            background: var(--bg-card);
+            border-radius: var(--radius-md);
+            padding: 1.5rem;
+            text-align: center;
+            border: 1px solid var(--border);
+        }
+        .stat-value {
+            font-size: 2.5rem;
+            font-weight: 700;
+            color: var(--accent);
+        }
+        .stat-label {
+            color: var(--text-secondary);
+            margin-top: 0.5rem;
+        }
+        .badge-container {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.5rem;
+            margin: 1rem 0;
+        }
+        .badge {
+            background: linear-gradient(135deg, var(--bg-hover), var(--bg-card));
+            border: 1px solid var(--info);
+            border-radius: 40px;
+            padding: 0.25rem 1rem;
+            font-size: 0.85rem;
+            font-weight: 600;
+            color: var(--info);
+            display: inline-flex;
+            align-items: center;
+            gap: 0.3rem;
+        }
+        /* Modal de conquista */
+        .modal {
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0,0,0,0.7);
+            backdrop-filter: blur(5px);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 1000;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.3s;
+        }
+        .modal.active {
+            opacity: 1;
+            pointer-events: all;
+        }
+        .modal-content {
+            background: var(--bg-secondary);
+            border-radius: var(--radius-lg);
+            padding: 2rem;
+            max-width: 500px;
+            width: 90%;
+            border: 1px solid var(--border);
+            box-shadow: var(--shadow);
+        }
+        .hidden { display: none; }
+        .text-center { text-align: center; }
+        .mt-4 { margin-top: 2rem; }
+        .mb-2 { margin-bottom: 1rem; }
+        .flex { display: flex; align-items: center; gap: 1rem; }
+    </style>
+</head>
+<body>
+<div class="app" id="app"></div>
+
+<!-- Modal de conquista -->
+<div class="modal" id="achievementModal">
+    <div class="modal-content text-center">
+        <i class="fas fa-trophy" style="font-size: 3rem; color: gold; margin-bottom: 1rem;"></i>
+        <h2 id="achievementTitle">Novo badge desbloqueado!</h2>
+        <p id="achievementDesc"></p>
+        <button class="complete-btn" style="margin-top: 1.5rem;" onclick="closeAchievementModal()">Fechar</button>
+    </div>
+</div>
+
+<!-- Scripts -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/prism.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-javascript.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-python.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-java.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-c.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-php.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-sql.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-go.min.js"></script>
+
+<script>
+(function() {
+    // ---------- DADOS ENRIQUECIDOS (NÍVEL FACULDADE) ----------
+    const linguagens = [
+        {
+            slug: "javascript",
+            nome: "JavaScript",
+            descricao: "Domine a linguagem da web, desde fundamentos até avançado.",
+            icone: "fab fa-js",
+            cor: "#f7df1e",
+            nivel: "iniciante",
+            licoes: [
+                {
+                    id: "variaveis",
+                    titulo: "Variáveis, Escopo e Hoisting",
+                    dificuldade: "beginner",
+                    xp: 50,
+                    conteudo: `
+                        <h2>Variáveis em JavaScript</h2>
+                        <p>JavaScript possui três formas de declarar variáveis: <code>var</code>, <code>let</code> e <code>const</code>.</p>
+                        <pre><code class="language-javascript">// Exemplo
+let nome = "João";
+const idade = 30;
+var cidade = "São Paulo"; // não recomendado</code></pre>
+                    `,
+                    exercicios: [
+                        {
+                            tipo: "multipla",
+                            pergunta: "Qual declaração tem escopo de bloco?",
+                            opcoes: ["var", "let", "function", "todas"],
+                            correta: "1", // índice 1 (let)
+                            explicacao: "let e const têm escopo de bloco, var tem escopo de função."
+                        },
+                        {
+                            tipo: "verdadeiro_falso",
+                            pergunta: "Hoisting eleva declarações de variáveis com let para o topo do bloco.",
+                            opcoes: ["Verdadeiro", "Falso"],
+                            correta: "1", // Falso
+                            explicacao: "let e const não são inicializadas no hoisting (zona morta temporal)."
+                        },
+                        {
+                            tipo: "codigo",
+                            pergunta: "Escreva uma declaração de variável 'x' com valor 10 usando const.",
+                            respostaEsperada: "const x = 10;",
+                            dica: "Use const, nome da variável e valor 10."
+                        }
+                    ]
+                },
+                {
+                    id: "funcoes",
+                    titulo: "Funções: Declaração, Expressão e Arrow Functions",
+                    dificuldade: "beginner",
+                    xp: 60,
+                    conteudo: `
+                        <h2>Funções em JavaScript</h2>
+                        <p>Funções são blocos de código reutilizáveis.</p>
+                        <pre><code class="language-javascript">function soma(a,b){ return a+b; }</code></pre>
+                    `,
+                    exercicios: [
+                        {
+                            tipo: "multipla",
+                            pergunta: "Qual a principal diferença entre arrow functions e funções tradicionais?",
+                            opcoes: [
+                                "Arrow functions têm seu próprio this",
+                                "Arrow functions não têm seu próprio this",
+                                "Arrow functions não podem ter parâmetros",
+                                "Arrow functions sempre retornam undefined"
+                            ],
+                            correta: "1",
+                            explicacao: "Arrow functions herdam o this do escopo pai."
+                        }
+                    ]
+                },
+                {
+                    id: "closures",
+                    titulo: "Closures e Escopo Léxico",
+                    dificuldade: "intermediate",
+                    xp: 80,
+                    conteudo: `<h2>Closures</h2><p>Uma closure permite acesso a variáveis externas mesmo após a função externa retornar.</p>`,
+                    exercicios: [
+                        {
+                            tipo: "multipla",
+                            pergunta: "O que será impresso? function f(){ let a=5; return function(){return a++;} } let g=f(); console.log(g()); console.log(g());",
+                            opcoes: ["5,5", "5,6", "6,6", "undefined,undefined"],
+                            correta: "1",
+                            explicacao: "A closure mantém a variável 'a' entre chamadas."
+                        }
+                    ]
+                },
+                {
+                    id: "promises",
+                    titulo: "Promises e Async/Await",
+                    dificuldade: "advanced",
+                    xp: 100,
+                    conteudo: `<h2>Promises</h2><p>Promises representam operações assíncronas.</p>`,
+                    exercicios: [
+                        {
+                            tipo: "multipla",
+                            pergunta: "Qual método é usado para tratar resolução de uma Promise?",
+                            opcoes: [".catch()", ".then()", ".finally()", ".resolve()"],
+                            correta: "1",
+                            explicacao: ".then() é chamado quando a Promise é resolvida."
+                        }
+                    ]
+                }
+            ]
+        },
+        {
+            slug: "python",
+            nome: "Python",
+            descricao: "Aprenda Python do básico ao avançado, com foco em dados e automação.",
+            icone: "fab fa-python",
+            cor: "#3776ab",
+            nivel: "iniciante",
+            licoes: [
+                {
+                    id: "sintaxe",
+                    titulo: "Sintaxe Básica e Tipagem Dinâmica",
+                    dificuldade: "beginner",
+                    xp: 40,
+                    conteudo: `<h2>Sintaxe Python</h2><p>Python usa indentação.</p>`,
+                    exercicios: [
+                        {
+                            tipo: "multipla",
+                            pergunta: "Qual símbolo indica comentário em Python?",
+                            opcoes: ["#", "//", "/* */", "--"],
+                            correta: "0",
+                            explicacao: "# é o comentário de linha única."
+                        }
+                    ]
+                },
+                {
+                    id: "listas",
+                    titulo: "Listas, Tuplas e Dicionários",
+                    dificuldade: "beginner",
+                    xp: 50,
+                    conteudo: `<h2>Estruturas de Dados</h2>`,
+                    exercicios: [
+                        {
+                            tipo: "multipla",
+                            pergunta: "Qual é a sintaxe de uma tupla?",
+                            opcoes: ["[1,2]", "{1,2}", "(1,2)", "<1,2>"],
+                            correta: "2",
+                            explicacao: "Tuplas usam parênteses."
+                        }
+                    ]
+                }
+            ]
+        },
+        {
+            slug: "java",
+            nome: "Java",
+            descricao: "Orientação a objetos forte, tipagem estática, para aplicações enterprise.",
+            icone: "fab fa-java",
+            cor: "#b07219",
+            nivel: "intermediario",
+            licoes: [
+                {
+                    id: "oo",
+                    titulo: "Classes e Objetos",
+                    dificuldade: "beginner",
+                    xp: 60,
+                    conteudo: `<h2>Classes em Java</h2>`,
+                    exercicios: [
+                        {
+                            tipo: "multipla",
+                            pergunta: "Qual palavra-chave define uma classe?",
+                            opcoes: ["class", "struct", "interface", "object"],
+                            correta: "0",
+                            explicacao: "class é a palavra reservada."
+                        }
+                    ]
+                }
+            ]
+        },
+        {
+            slug: "cpp",
+            nome: "C++",
+            descricao: "Alto desempenho, ponteiros, memória. A linguagem dos sistemas.",
+            icone: "fas fa-code",
+            cor: "#00599c",
+            nivel: "avancado",
+            licoes: [
+                {
+                    id: "ponteiros",
+                    titulo: "Ponteiros e Referências",
+                    dificuldade: "intermediate",
+                    xp: 80,
+                    conteudo: `<h2>Ponteiros em C++</h2>`,
+                    exercicios: [
+                        {
+                            tipo: "multipla",
+                            pergunta: "Qual operador retorna o endereço de uma variável?",
+                            opcoes: ["&", "*", "->", "::"],
+                            correta: "0",
+                            explicacao: "O operador & retorna o endereço."
+                        }
+                    ]
+                }
+            ]
+        },
+        {
+            slug: "php",
+            nome: "PHP",
+            descricao: "Linguagem para web, amplamente usada em servidores.",
+            icone: "fab fa-php",
+            cor: "#8892be",
+            nivel: "iniciante",
+            licoes: [
+                {
+                    id: "variaveis",
+                    titulo: "Variáveis e Arrays",
+                    dificuldade: "beginner",
+                    xp: 40,
+                    conteudo: `<h2>PHP Básico</h2>`,
+                    exercicios: [
+                        {
+                            tipo: "multipla",
+                            pergunta: "Como se declara uma variável em PHP?",
+                            opcoes: ["$nome", "var nome", "let nome", "nome ="],
+                            correta: "0",
+                            explicacao: "Variáveis em PHP começam com $."
+                        }
+                    ]
+                }
+            ]
+        },
+        {
+            slug: "go",
+            nome: "Go",
+            descricao: "Concorrente, compilada, simples. Criada pelo Google.",
+            icone: "fas fa-code",
+            cor: "#00add8",
+            nivel: "intermediario",
+            licoes: [
+                {
+                    id: "goroutines",
+                    titulo: "Goroutines e Canais",
+                    dificuldade: "intermediate",
+                    xp: 90,
+                    conteudo: `<h2>Concorrência em Go</h2>`,
+                    exercicios: [
+                        {
+                            tipo: "multipla",
+                            pergunta: "Qual palavra-chave inicia uma goroutine?",
+                            opcoes: ["go", "thread", "async", "spawn"],
+                            correta: "0",
+                            explicacao: "A palavra 'go' inicia uma goroutine."
+                        }
+                    ]
+                }
+            ]
+        },
+        {
+            slug: "sql",
+            nome: "SQL",
+            descricao: "Linguagem para bancos de dados relacionais.",
+            icone: "fas fa-database",
+            cor: "#f29111",
+            nivel: "iniciante",
+            licoes: [
+                {
+                    id: "select",
+                    titulo: "Consultas SELECT",
+                    dificuldade: "beginner",
+                    xp: 50,
+                    conteudo: `<h2>SQL Básico</h2>`,
+                    exercicios: [
+                        {
+                            tipo: "multipla",
+                            pergunta: "Qual cláusula filtra linhas?",
+                            opcoes: ["WHERE", "HAVING", "FILTER", "ORDER BY"],
+                            correta: "0",
+                            explicacao: "WHERE filtra registros."
+                        }
+                    ]
+                }
+            ]
+        }
+    ];
+
+    // ---------- SISTEMA DE PROGRESSO E EXPERIÊNCIA ----------
+    let progresso = JSON.parse(localStorage.getItem('progresso')) || {}; // { "javascript/variaveis": { concluida: true, exercicios: {0:true,1:false} } }
+    let xpTotal = parseInt(localStorage.getItem('xpTotal')) || 0;
+    let badges = JSON.parse(localStorage.getItem('badges')) || [];
+    let respostasExercicios = JSON.parse(localStorage.getItem('respostasExercicios')) || {};
+
+    // Inicializar estrutura de progresso para cada lição
+    linguagens.forEach(lang => {
+        lang.licoes.forEach(licao => {
+            const key = `${lang.slug}/${licao.id}`;
+            if (!progresso[key]) {
+                progresso[key] = { concluida: false, exercicios: {} };
+            }
+        });
+    });
+
+    // Níveis baseados em XP
+    function getNivelPorXP(xp) {
+        if (xp < 200) return { nome: "Iniciante", cor: "#10b981" };
+        if (xp < 500) return { nome: "Intermediário", cor: "#f59e0b" };
+        if (xp < 1000) return { nome: "Avançado", cor: "#ef4444" };
+        return { nome: "Especialista", cor: "#8b5cf6" };
+    }
+
+    // Calcular XP total a partir do progresso (mais preciso)
+    function recalcularXP() {
+        let total = 0;
+        linguagens.forEach(lang => {
+            lang.licoes.forEach(licao => {
+                const key = `${lang.slug}/${licao.id}`;
+                if (progresso[key] && progresso[key].concluida) {
+                    total += licao.xp || 0;
+                }
+            });
+        });
+        xpTotal = total;
+        localStorage.setItem('xpTotal', xpTotal);
+        return xpTotal;
+    }
+
+    // Salvar estado completo
+    function salvarEstado() {
+        localStorage.setItem('progresso', JSON.stringify(progresso));
+        localStorage.setItem('xpTotal', xpTotal);
+        localStorage.setItem('badges', JSON.stringify(badges));
+        localStorage.setItem('respostasExercicios', JSON.stringify(respostasExercicios));
+        atualizarHeader();
+    }
+
+    // Verificar e desbloquear badges
+    function verificarBadges() {
+        const novasBadges = [];
+        const totalLicoes = linguagens.reduce((acc, lang) => acc + lang.licoes.length, 0);
+        const concluidas = Object.values(progresso).filter(p => p.concluida).length;
+
+        if (concluidas >= 3 && !badges.includes('iniciante')) {
+            novasBadges.push({ id: 'iniciante', nome: 'Iniciante', desc: 'Complete 3 lições' });
+            badges.push('iniciante');
+        }
+        if (concluidas >= 10 && !badges.includes('intermediario')) {
+            novasBadges.push({ id: 'intermediario', nome: 'Intermediário', desc: 'Complete 10 lições' });
+            badges.push('intermediario');
+        }
+        if (concluidas >= 25 && !badges.includes('avancado')) {
+            novasBadges.push({ id: 'avancado', nome: 'Avançado', desc: 'Complete 25 lições' });
+            badges.push('avancado');
+        }
+        if (xpTotal >= 500 && !badges.includes('dedicado')) {
+            novasBadges.push({ id: 'dedicado', nome: 'Dedicado', desc: 'Acumule 500 XP' });
+            badges.push('dedicado');
+        }
+
+        if (novasBadges.length > 0) {
+            const badge = novasBadges[0];
+            document.getElementById('achievementTitle').innerText = `Badge desbloqueado: ${badge.nome}`;
+            document.getElementById('achievementDesc').innerText = badge.desc;
+            document.getElementById('achievementModal').classList.add('active');
+        }
+    }
+
+    window.closeAchievementModal = () => {
+        document.getElementById('achievementModal').classList.remove('active');
+    };
+
+    // ---------- FUNÇÕES DE RENDERIZAÇÃO ----------
+    function renderHeader() {
+        const nivel = getNivelPorXP(xpTotal);
+        return `
+            <header class="header">
+                <div class="logo">
+                    <i class="fas fa-code"></i>
+                    <span>CodeHelper Faculdade</span>
+                </div>
+                <div class="search-container">
+                    <i class="fas fa-search"></i>
+                    <input type="text" id="search-input" class="search-input" placeholder="Buscar linguagens, lições, exercícios..." autocomplete="off">
+                </div>
+                <div class="user-level">
+                    <span class="level-badge" style="background: ${nivel.cor}20; color: ${nivel.cor};">${nivel.nome}</span>
+                    <div class="xp-bar">
+                        <div class="xp-fill" style="width: ${Math.min((xpTotal/1000)*100, 100)}%"></div>
+                    </div>
+                    <span>${xpTotal} XP</span>
+                </div>
+            </header>
+        `;
+    }
+
+    function renderHome() {
+        let html = `
+            <div class="nav-tabs">
+                <button class="nav-tab active" data-tab="linguagens">Linguagens</button>
+                <button class="nav-tab" data-tab="exercicios">Exercícios Rápidos</button>
+                <button class="nav-tab" data-tab="desafios">Desafios</button>
+            </div>
+            <div id="tab-content">
+                <div class="grid">
+        `;
+        linguagens.forEach(lang => {
+            const total = lang.licoes.length;
+            const concluidas = lang.licoes.filter(l => progresso[`${lang.slug}/${l.id}`]?.concluida).length;
+            html += `
+                <div class="card" onclick="navigateTo('linguagem/${lang.slug}')">
+                    <div class="card-header">
+                        <i class="${lang.icone}" style="color: ${lang.cor};"></i>
+                        <h3>${lang.nome}</h3>
+                    </div>
+                    <p>${lang.descricao}</p>
+                    <div class="card-footer">
+                        <span><i class="fas fa-book-open"></i> ${total} lições</span>
+                        <span><i class="fas fa-check-circle" style="color: var(--success);"></i> ${concluidas}/${total}</span>
+                    </div>
+                </div>
+            `;
+        });
+        html += '</div></div>';
+        return html;
+    }
+
+    function renderLinguagem(slug) {
+        const lang = linguagens.find(l => l.slug === slug);
+        if (!lang) return '<p>Linguagem não encontrada.</p>';
+        let html = `
+            <button class="back-button" onclick="navigateTo('')"><i class="fas fa-arrow-left"></i> Voltar</button>
+            <div class="lang-header">
+                <i class="${lang.icone}" style="color: ${lang.cor};"></i>
+                <div>
+                    <h2>${lang.nome}</h2>
+                    <p>${lang.descricao}</p>
+                </div>
+            </div>
+            <h3 style="margin-bottom: 1rem;">Lições</h3>
+            <div class="lessons-list">
+        `;
+        lang.licoes.forEach(licao => {
+            const concluida = progresso[`${slug}/${licao.id}`]?.concluida;
+            html += `
+                <div class="lesson-item" onclick="navigateTo('linguagem/${slug}/${licao.id}')">
+                    <div class="lesson-title">
+                        <i class="fas fa-play-circle"></i>
+                        <span>${licao.titulo}</span>
+                        <span class="difficulty ${licao.dificuldade}">${licao.dificuldade}</span>
+                    </div>
+                    <div>
+                        <span style="color: var(--accent); margin-right: 1rem;"><i class="fas fa-star"></i> ${licao.xp} XP</span>
+                        ${concluida ? '<span class="lesson-status"><i class="fas fa-check-circle"></i> Concluída</span>' : ''}
+                    </div>
+                </div>
+            `;
+        });
+        html += '</div>';
+        return html;
+    }
+
+    function renderLicao(slug, lessonId) {
+        const lang = linguagens.find(l => l.slug === slug);
+        if (!lang) return '<p>Linguagem não encontrada.</p>';
+        const licao = lang.licoes.find(l => l.id === lessonId);
+        if (!licao) return '<p>Lição não encontrada.</p>';
+
+        const indexAtual = lang.licoes.findIndex(l => l.id === lessonId);
+        const anterior = indexAtual > 0 ? lang.licoes[indexAtual - 1] : null;
+        const proxima = indexAtual < lang.licoes.length - 1 ? lang.licoes[indexAtual + 1] : null;
+
+        const concluida = progresso[`${slug}/${lessonId}`]?.concluida;
+
+        let html = `
+            <button class="back-button" onclick="navigateTo('linguagem/${slug}')"><i class="fas fa-arrow-left"></i> Voltar para lições</button>
+            <div class="lesson-container">
+                <div class="lesson-header">
+                    <div>
+                        <h3>${licao.titulo}</h3>
+                        <span class="difficulty ${licao.dificuldade}">${licao.dificuldade}</span>
+                    </div>
+                    <button id="complete-lesson-btn" class="complete-btn ${concluida ? 'completed' : ''}" data-slug="${slug}" data-lesson="${lessonId}">
+                        <i class="fas ${concluida ? 'fa-check-circle' : 'fa-circle'}"></i>
+                        ${concluida ? 'Concluída' : 'Marcar como concluída'}
+                    </button>
+                </div>
+                <div class="lesson-content">
+                    ${licao.conteudo}
+                </div>
+
+                <h3 style="margin: 2rem 0 1rem;">📝 Exercícios práticos</h3>
+                <div id="exercicios-container">
+        `;
+
+        // Renderizar cada exercício da lição
+        licao.exercicios.forEach((ex, idx) => {
+            const exercKey = `${slug}/${lessonId}/ex${idx}`;
+            const respostaSalva = respostasExercicios[exercKey];
+            const correto = progresso[`${slug}/${lessonId}`]?.exercicios?.[idx] || false;
+
+            html += `<div class="exercise-block" data-exercicio="${idx}">`;
+            html += `<p class="exercise-question">${ex.pergunta}</p>`;
+
+            if (ex.tipo === 'multipla' || ex.tipo === 'verdadeiro_falso') {
+                html += `<div class="exercise-options" data-exercicio-key="${exercKey}" data-correta="${ex.correta}">`;
+                ex.opcoes.forEach((opcao, optIdx) => {
+                    const checked = (respostaSalva == optIdx) ? 'checked' : '';
+                    html += `
+                        <label class="exercise-option">
+                            <input type="radio" name="ex_${exercKey}" value="${optIdx}" ${checked}>
+                            ${opcao}
+                        </label>
+                    `;
+                });
+                html += `</div>`;
+                html += `<div class="exercise-feedback hidden" id="fb_${exercKey}"></div>`;
+                if (ex.explicacao) {
+                    html += `<p style="margin-top: 0.5rem; font-size: 0.9rem; color: var(--info);"><i class="fas fa-info-circle"></i> ${ex.explicacao}</p>`;
+                }
+            } else if (ex.tipo === 'codigo') {
+                html += `
+                    <textarea id="code_${exercKey}" class="code-editor" placeholder="Digite seu código aqui...">${respostaSalva || ''}</textarea>
+                    <button class="run-code-btn" data-exercicio-key="${exercKey}" data-resposta-esperada="${ex.respostaEsperada}">Verificar</button>
+                    <div class="exercise-feedback hidden" id="fb_${exercKey}"></div>
+                    ${ex.dica ? `<p><i class="fas fa-lightbulb"></i> Dica: ${ex.dica}</p>` : ''}
+                `;
+            }
+
+            html += `</div>`;
+        });
+
+        html += `
+                </div>
+                <div class="navigation">
+                    ${anterior ? `<button class="nav-btn" onclick="navigateTo('linguagem/${slug}/${anterior.id}')"><i class="fas fa-chevron-left"></i> ${anterior.titulo}</button>` : '<div></div>'}
+                    ${proxima ? `<button class="nav-btn" onclick="navigateTo('linguagem/${slug}/${proxima.id}')">${proxima.titulo} <i class="fas fa-chevron-right"></i></button>` : '<div></div>'}
+                </div>
+            </div>
+        `;
+
+        return html;
+    }
+
+    function renderEstatisticas() {
+        const totalLicoes = linguagens.reduce((acc, lang) => acc + lang.licoes.length, 0);
+        const concluidas = Object.values(progresso).filter(p => p.concluida).length;
+        const totalExercicios = linguagens.reduce((acc, lang) => acc + lang.licoes.reduce((a, l) => a + (l.exercicios?.length || 0), 0), 0);
+        const exerciciosRespondidos = Object.keys(respostasExercicios).length;
+
+        return `
+            <div class="stats-container">
+                <h2><i class="fas fa-chart-line"></i> Seu progresso acadêmico</h2>
+                <div class="stats-grid">
+                    <div class="stat-card">
+                        <div class="stat-value">${Math.round((concluidas/totalLicoes)*100)}%</div>
+                        <div class="stat-label">Progresso geral</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-value">${concluidas}/${totalLicoes}</div>
+                        <div class="stat-label">Lições concluídas</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-value">${xpTotal}</div>
+                        <div class="stat-label">XP acumulado</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-value">${exerciciosRespondidos}/${totalExercicios}</div>
+                        <div class="stat-label">Exercícios respondidos</div>
+                    </div>
+                </div>
+                <div class="badge-container">
+                    ${badges.map(b => {
+                        if (b === 'iniciante') return '<span class="badge"><i class="fas fa-star"></i> Iniciante</span>';
+                        if (b === 'intermediario') return '<span class="badge"><i class="fas fa-star"></i> Intermediário</span>';
+                        if (b === 'avancado') return '<span class="badge"><i class="fas fa-star"></i> Avançado</span>';
+                        if (b === 'dedicado') return '<span class="badge"><i class="fas fa-heart"></i> Dedicado</span>';
+                        return '';
+                    }).join('')}
+                </div>
+            </div>
+        `;
+    }
+
+    function renderSearch(termo) {
+        // Implementar busca com Fuse (simplificado)
+        return '<p>Resultados da busca (em breve)</p>';
+    }
+
+    // ---------- ROTEAMENTO ----------
+    function getHashParts() {
+        const hash = window.location.hash.substring(1);
+        if (!hash) return { page: 'home' };
+        const parts = hash.split('/').filter(p => p);
+        if (parts[0] === 'linguagem' && parts.length >= 2) {
+            return { page: 'linguagem', slug: parts[1], lessonId: parts[2] };
+        }
+        return { page: 'home' };
+    }
+
+    window.navigateTo = function(path) {
+        window.location.hash = path;
+        render();
+    };
+
+    function render() {
+        const { page, slug, lessonId } = getHashParts();
+        let mainHtml = renderHeader();
+
+        if (page === 'home') {
+            mainHtml += renderHome();
+            mainHtml += renderEstatisticas();
+        } else if (page === 'linguagem' && slug && !lessonId) {
+            mainHtml += renderLinguagem(slug);
+        } else if (page === 'linguagem' && slug && lessonId) {
+            mainHtml += renderLicao(slug, lessonId);
+        } else {
+            mainHtml += renderHome() + renderEstatisticas();
+        }
+
+        document.getElementById('app').innerHTML = mainHtml;
+
+        // Eventos
+        const searchInput = document.getElementById('search-input');
+        if (searchInput) {
+            searchInput.addEventListener('input', (e) => {
+                const val = e.target.value.trim();
+                if (val) {
+                    // Implementar busca se desejar
+                }
+            });
+        }
+
+        // Botão de concluir lição
+        const completeBtn = document.getElementById('complete-lesson-btn');
+        if (completeBtn) {
+            completeBtn.addEventListener('click', function() {
+                const slug = this.dataset.slug;
+                const lesson = this.dataset.lesson;
+                const key = `${slug}/${lesson}`;
+                progresso[key].concluida = !progresso[key].concluida;
+                if (progresso[key].concluida) {
+                    xpTotal += linguagens.find(l => l.slug === slug).licoes.find(l => l.id === lesson).xp || 0;
+                } else {
+                    xpTotal -= linguagens.find(l => l.slug === slug).licoes.find(l => l.id === lesson).xp || 0;
+                }
+                salvarEstado();
+                verificarBadges();
+                render(); // recarrega para atualizar botão
+            });
+        }
+
+        // Eventos dos exercícios de múltipla escolha
+        document.querySelectorAll('.exercise-options').forEach(div => {
+            const exercKey = div.dataset.exercicioKey;
+            const correta = parseInt(div.dataset.correta);
+            const radios = div.querySelectorAll('input[type="radio"]');
+            const feedbackDiv = document.getElementById(`fb_${exercKey}`);
+
+            // Restaurar resposta
+            if (respostasExercicios[exercKey] !== undefined) {
+                const saved = parseInt(respostasExercicios[exercKey]);
+                radios.forEach(r => {
+                    if (parseInt(r.value) === saved) r.checked = true;
+                });
+                // Verificar se está correto
+                if (saved === correta) {
+                    feedbackDiv.innerText = '✅ Correto!';
+                    feedbackDiv.className = 'exercise-feedback correct';
+                } else {
+                    feedbackDiv.innerText = '❌ Incorreto.';
+                    feedbackDiv.className = 'exercise-feedback incorrect';
+                }
+                feedbackDiv.classList.remove('hidden');
+            }
+
+            radios.forEach(r => {
+                r.addEventListener('change', function() {
+                    const valor = parseInt(this.value);
+                    respostasExercicios[exercKey] = valor;
+                    // Verificar
+                    if (valor === correta) {
+                        feedbackDiv.innerText = '✅ Correto!';
+                        feedbackDiv.className = 'exercise-feedback correct';
+                        // Marcar exercício como correto no progresso
+                        const parts = exercKey.split('/');
+                        const slug = parts[0];
+                        const lessonId = parts[1];
+                        const idx = parts[2].replace('ex', '');
+                        if (!progresso[`${slug}/${lessonId}`].exercicios) progresso[`${slug}/${lessonId}`].exercicios = {};
+                        progresso[`${slug}/${lessonId}`].exercicios[idx] = true;
+                    } else {
+                        feedbackDiv.innerText = '❌ Incorreto.';
+                        feedbackDiv.className = 'exercise-feedback incorrect';
+                    }
+                    feedbackDiv.classList.remove('hidden');
+                    salvarEstado();
+                });
+            });
+        });
+
+        // Eventos dos exercícios de código
+        document.querySelectorAll('.run-code-btn').forEach(btn => {
+            btn.addEventListener('click', function() {
+                const exercKey = this.dataset.exercicioKey;
+                const respostaEsperada = this.dataset.respostaEsperada;
+                const textarea = document.getElementById(`code_${exercKey}`);
+                const codigo = textarea.value.trim();
+                const feedbackDiv = document.getElementById(`fb_${exercKey}`);
+
+                // Comparação simples (case sensitive, ignorando espaços extras)
+                const codigoLimpo = codigo.replace(/\s+/g, ' ').trim();
+                const esperadoLimpo = respostaEsperada.replace(/\s+/g, ' ').trim();
+
+                if (codigoLimpo === esperadoLimpo) {
+                    feedbackDiv.innerText = '✅ Código correto!';
+                    feedbackDiv.className = 'exercise-feedback correct';
+                    // Marcar exercício como correto
+                    const parts = exercKey.split('/');
+                    const slug = parts[0];
+                    const lessonId = parts[1];
+                    const idx = parts[2].replace('code_', '').replace('ex', '');
+                    if (!progresso[`${slug}/${lessonId}`].exercicios) progresso[`${slug}/${lessonId}`].exercicios = {};
+                    progresso[`${slug}/${lessonId}`].exercicios[idx] = true;
+                } else {
+                    feedbackDiv.innerText = '❌ Código incorreto. Tente novamente.';
+                    feedbackDiv.className = 'exercise-feedback incorrect';
+                }
+                feedbackDiv.classList.remove('hidden');
+                respostasExercicios[exercKey] = codigo;
+                salvarEstado();
+            });
+        });
+
+        // Atualizar header após render
+        atualizarHeader();
+        Prism.highlightAll();
+    }
+
+    function atualizarHeader() {
+        const nivel = getNivelPorXP(xpTotal);
+        const headerLevel = document.querySelector('.level-badge');
+        if (headerLevel) {
+            headerLevel.style.background = `${nivel.cor}20`;
+            headerLevel.style.color = nivel.cor;
+            headerLevel.innerText = nivel.nome;
+        }
+        const xpBar = document.querySelector('.xp-fill');
+        if (xpBar) {
+            xpBar.style.width = `${Math.min((xpTotal/1000)*100, 100)}%`;
+        }
+        const xpText = document.querySelector('.user-level span:last-child');
+        if (xpText) xpText.innerText = `${xpTotal} XP`;
+    }
+
+    // Inicialização
+    recalcularXP();
+    render();
+
+    // Fechar modal ao clicar fora
+    document.getElementById('achievementModal').addEventListener('click', function(e) {
+        if (e.target === this) closeAchievementModal();
+    });
+})();
+</script>
+</body>
+</html>
